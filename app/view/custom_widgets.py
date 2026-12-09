@@ -20,17 +20,19 @@ class DraggableListWidget(QListWidget):
         # Todos los items del mismo tamaño → Qt evita recalcular layout por item
         self.setUniformItemSizes(True)
 
-        self.setGridSize(QSize(130, 210))
+        # Alto suficiente para ~3 líneas de nombre + 1 de página bajo el icono.
+        self.setGridSize(QSize(150, 250))
         self.setSpacing(8)
         self.setIconSize(QSize(105, 140))
         self.setWordWrap(True)
+        self.setTextElideMode(Qt.TextElideMode.ElideRight)
 
         self.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self.setDragEnabled(True)
         self.setAcceptDrops(True)
         self.setDropIndicatorShown(True)
 
-    def add_pdf_page(self, img_data, label_text, original_index):
+    def add_pdf_page(self, img_data, label_text, original_index, tooltip=None):
         if not img_data:
             return
         pixmap = QPixmap()
@@ -50,8 +52,10 @@ class DraggableListWidget(QListWidget):
         item.setIcon(QIcon(pixmap))
         item.setText(label_text)
         item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-        item.setSizeHint(QSize(120, 200))
+        item.setSizeHint(QSize(140, 240))
         item.setData(ROLE_ORIGINAL_INDEX, original_index)
+        if tooltip:
+            item.setToolTip(tooltip)
         self.addItem(item)
 
     # --- Drag & Drop ---

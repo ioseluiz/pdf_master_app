@@ -23,6 +23,14 @@ QMessageBox QPushButton {
     padding: 5px 15px;
 }
 
+QToolTip {
+    background-color: #2b2b2b;
+    color: #e0e0e0;
+    border: 1px solid #6db3df;
+    padding: 6px;
+    font-size: 13px;
+}
+
 QListWidget {
     background-color: #3c3f41;
     border: 2px dashed #555;

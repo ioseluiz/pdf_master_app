@@ -3,6 +3,7 @@ from PyQt6.QtCore import Qt, QTimer
 from PyQt6.QtWidgets import QApplication
 from .workers import PDFLoaderThread, PDFSaverThread
 from ..model.converters import IMAGE_EXTENSIONS, WORD_EXTENSIONS
+from ..model.labels import page_label, page_tooltip
 
 ITEMS_PER_FLUSH = 5   # Items del widget creados por tick del timer (~30fps)
 SUPPORTED_EXTENSIONS = {'.pdf'} | IMAGE_EXTENSIONS | WORD_EXTENSIONS
@@ -15,7 +16,7 @@ class MainController:
         self.loader_thread = None
         self.saver_thread = None
         self._loading_base_index = {}  # filepath -> índice base en modelo al inicio de carga
-        self._page_queue = []          # [(img_bytes, label, original_index)] pendientes de mostrar
+        self._page_queue = []          # [(img_bytes, label, tooltip, original_index)] pendientes de mostrar
         self._progress_state = None    # (done, total, label) más reciente del worker
         self._loading_finished = False
 
@@ -110,10 +111,9 @@ class MainController:
         start_index = base_index + (pages_done - len(pages_data))
 
         for i, (img_bytes, page_num) in enumerate(pages_data):
-            label = f"{filename}\nPág {page_num}"
-            if len(filename) > 15:
-                label = f"{filename[:12]}...\nPág {page_num}"
-            self._page_queue.append((img_bytes, label, start_index + i))
+            label = page_label(filename, page_num)
+            tooltip = page_tooltip(file_path, page_num, total_pages)
+            self._page_queue.append((img_bytes, label, tooltip, start_index + i))
 
         percent = int(pages_done / total_pages * 100)
         self._progress_state = (
@@ -126,8 +126,8 @@ class MainController:
         batch = self._page_queue[:ITEMS_PER_FLUSH]
         del self._page_queue[:ITEMS_PER_FLUSH]
 
-        for img_bytes, label, original_index in batch:
-            self.view.pages_list.add_pdf_page(img_bytes, label, original_index)
+        for img_bytes, label, tooltip, original_index in batch:
+            self.view.pages_list.add_pdf_page(img_bytes, label, original_index, tooltip)
 
         if self._progress_state and not self._loading_finished:
             done, total, label = self._progress_state

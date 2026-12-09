@@ -2,6 +2,7 @@ import os
 
 import pymupdf
 
+from .labels import page_label
 from .converters import (  # noqa: F401  (re-export para compatibilidad)
     IMAGE_EXTENSIONS, WORD_EXTENSIONS, CONVERTIBLE_EXTENSIONS,
     LETTER_PORTRAIT, LETTER_LANDSCAPE,
@@ -81,11 +82,7 @@ class PDFModel:
     def get_page_label(self, index):
         if 0 <= index < len(self.pages):
             entry = self.pages[index]
-            name = entry['name']
-            page_num = entry['page_src'] + 1
-            if len(name) > 15:
-                name = name[:12] + "..."
-            return f"{name}\nPág {page_num}"
+            return page_label(entry['name'], entry['page_src'] + 1)
         return f"Pág {index + 1}"
 
     def delete_page(self, index):
