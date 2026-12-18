@@ -1,24 +1,30 @@
 # -*- mode: python ; coding: utf-8 -*-
+import sys
+
+IS_MAC = sys.platform == 'darwin'
+IS_WIN = sys.platform == 'win32'
+
+datas = [('assets/icon.ico', 'assets')]
+if IS_WIN:
+    datas.append(('assets/wizard_small.bmp', 'assets'))
+
+hiddenimports = [
+    'PyQt6',
+    'PyQt6.QtCore',
+    'PyQt6.QtGui',
+    'PyQt6.QtWidgets',
+    'PyQt6.sip',
+]
+if IS_WIN:
+    # pywin32 (conversión Word -> PDF vía COM)
+    hiddenimports += ['win32com.client', 'pythoncom', 'pywintypes']
 
 a = Analysis(
     ['main.py'],
     pathex=[],
     binaries=[],
-    datas=[
-        ('assets/icon.ico', 'assets'),
-        ('assets/wizard_small.bmp', 'assets'),
-    ],
-    hiddenimports=[
-        'PyQt6',
-        'PyQt6.QtCore',
-        'PyQt6.QtGui',
-        'PyQt6.QtWidgets',
-        'PyQt6.sip',
-        # pywin32 (conversión Word -> PDF vía COM)
-        'win32com.client',
-        'pythoncom',
-        'pywintypes',
-    ],
+    datas=datas,
+    hiddenimports=hiddenimports,
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -40,7 +46,7 @@ exe = EXE(
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
-    upx=True,
+    upx=not IS_MAC,
     console=False,
     disable_windowed_traceback=False,
     argv_emulation=False,
@@ -55,7 +61,22 @@ coll = COLLECT(
     a.binaries,
     a.datas,
     strip=False,
-    upx=True,
+    upx=not IS_MAC,
     upx_exclude=[],
     name='PDFMaster_App',
 )
+
+if IS_MAC:
+    # PyInstaller convierte el .ico a .icns automáticamente si Pillow está instalado.
+    app = BUNDLE(
+        coll,
+        name='PDFMaster.app',
+        icon='assets/icon.ico',
+        bundle_identifier='com.pdfmaster.app',
+        info_plist={
+            'CFBundleName': 'PDF Master',
+            'CFBundleDisplayName': 'PDF Master',
+            'NSHighResolutionCapable': True,
+            'LSMinimumSystemVersion': '11.0',
+        },
+    )
